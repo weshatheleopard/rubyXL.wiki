@@ -28,9 +28,13 @@ For example
 
     worksheet.define_name(2,2, 'myname') 
 
-will define name for 'myname' with an absolute reference to the provide cell, e.g. '
+will define name for 'myname' with an absolute reference to the provide cell, e.g. 
 
-    Sheet Name'!$C$3.
+    'Sheet Name'!$C$3.
+
+This named cell reference can then be used in cell formules
+
+     =myname*A3
 
 *snippet*
 
