@@ -32,7 +32,7 @@ will define name for 'myname' with an absolute reference to the provide cell, e.
 
     'Sheet Name'!$C$3.
 
-This named cell reference can then be used in cell formules
+This named cell reference can then be used in cell formulas
 
      =myname*A3
 
