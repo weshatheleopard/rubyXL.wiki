@@ -79,7 +79,6 @@ The above snippet adds a convenience method to the Worksheet class to configure 
 ```
 class RubyXL::Cell
   def unlock
-    validate_worksheet
     xf = get_cell_xf.dup
     xf.protection = xf.protection&.dup || RubyXL::Protection.new
     xf.protection.locked = false
