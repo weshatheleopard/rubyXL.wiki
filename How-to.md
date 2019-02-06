@@ -50,6 +50,8 @@ This named cell reference can then be used in cell formulas
 
 ## Create a frozen split pane at row, column
 
+*snipet*
+
 ```
 class RubyXL::Worksheet
   def add_frozen_split(row:, column:)
@@ -65,6 +67,10 @@ class RubyXL::Worksheet
   end
 end
 ```
+
+The above snippet adds a convenience method to the Worksheet class to configure a frozen split pane at a given row and column on the respective worksheet. Example use:
+
+     worksheet.add_frozen_split(2,2)
 
 ## Create a sheet with locked and unlocked cells
 
