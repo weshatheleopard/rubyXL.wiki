@@ -1,15 +1,5 @@
 ## Create an absolute reference for a given row and column
 
-Extend the Reference class.
-
-Example usage 
-    
-    RubyXL::Reference.ind2absref(2,2) 
-
-returns 
-
-     "$C$3"
-
 *snippet*
 
 ```
@@ -20,9 +10,31 @@ class RubyXL::Reference
 end
 ```
 
+The above snippet extends the Reference class.
+
+Example usage 
+    
+    RubyXL::Reference.ind2absref(2,2) 
+
+returns 
+
+     "$C$3"
+
 ## Define a name for a cell on a worksheet
 
-The below snippet extends the Worksheet class. It assumes the ind2absref extension on Reference is present and defines a name for a given cell reference. 
+*snippet*
+
+```
+class RubyXL::Worksheet
+  def define_name(row, column, name)
+    workbook.defined_names ||= RubyXL::DefinedNames.new
+    reference = "'#{sheet_name}'!#{RubyXL::Reference.ind2absref(row, column)}"
+    workbook.defined_names << RubyXL::DefinedName.new({:name => name, :reference => reference})
+  end
+end
+```
+
+The above snippet extends the Worksheet class. It assumes the ind2absref extension on Reference is present and defines a name for a given cell reference. 
 
 For example 
 
@@ -36,14 +48,47 @@ This named cell reference can then be used in cell formulas
 
      =myname*A3
 
-*snippet*
+## Create a frozen split pane at row, column
 
 ```
 class RubyXL::Worksheet
-  def define_name(row, column, name)
-    workbook.defined_names ||= RubyXL::DefinedNames.new
-    reference = "'#{sheet_name}'!#{RubyXL::Reference.ind2absref(row, column)}"
-    workbook.defined_names << RubyXL::DefinedName.new({:name => name, :reference => reference})
+  def add_frozen_split(row:, column:)
+    worksheetview = RubyXL::WorksheetView.new
+    worksheetview.pane = RubyXL::Pane.new(:top_left_cell => RubyXL::Reference.new(row,column),
+                                          :y_split => row,
+                                          :x_split => column,
+                                          :state => 'frozenSplit',
+                                          :activePane => 'bottomRight')
+    worksheetviews = RubyXL::WorksheetViews.new
+    worksheetviews << worksheetview
+    self.sheet_views = worksheetviews
   end
 end
 ```
+
+## Create a sheet with locked and unlocked cells
+
+*snippet*
+
+```
+class RubyXL::Cell
+  def unlock
+    validate_worksheet
+    xf = get_cell_xf.dup
+    xf.protection = xf.protection&.dup || RubyXL::Protection.new
+    xf.protection.locked = false
+    xf.apply_protection = true
+    self.style_index = workbook.register_new_xf(xf)
+  end
+end
+````
+
+The above snippet adds an 'unlock' convenience method to a Cell. Cells are 'locked' by default in Excel. First step is to unlock cells that can be edited.
+
+     worksheet[1][1].unlock
+     worksheet[1][2].unlock
+     ...
+
+Second step is to enable protection for a given sheet. Do it like this:
+
+     worksheet.sheet_protection = RubyXL::WorksheetProtection.new(sheet: true)
